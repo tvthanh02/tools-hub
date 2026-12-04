@@ -1,6 +1,6 @@
-import { FileSpreadsheet, type LucideIcon } from "lucide-react";
+import { Download, FileSpreadsheet, type LucideIcon } from "lucide-react";
 
-export type ToolCategory = "Bảng tính" | "Tạo mã" | "Văn bản" | "Tài liệu" | "Tính toán";
+export type ToolCategory = "Bảng tính" | "Tạo mã" | "Văn bản" | "Tài liệu" | "Tính toán" | "Tải xuống";
 
 export interface Tool {
   id: string;
@@ -26,6 +26,14 @@ export const TOOLS: Tool[] = [
     to: "/tools/excel-template",
     showcaseTemplateId: "employee",
     highlights: ["7 mẫu dựng sẵn", "Xuất .xlsx giữ nguyên định dạng", "Xuất .csv đúng tiếng Việt"],
+  },
+  {
+    id: "tiktok-downloader",
+    name: "Tải video TikTok không logo",
+    description: "Dán link video TikTok, xem trước rồi tải file MP4 không có logo về máy.",
+    category: "Tải xuống",
+    icon: Download,
+    to: "/tools/tiktok-downloader",
   },
 ];
 

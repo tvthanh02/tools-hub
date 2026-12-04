@@ -4,6 +4,7 @@ import { ToastHost } from "@/components/ui/ToastHost";
 import HomePage from "@/pages/HomePage";
 
 const ExcelTemplatePage = lazy(() => import("@/pages/ExcelTemplatePage"));
+const TikTokDownloaderPage = lazy(() => import("@/pages/TikTokDownloaderPage"));
 
 function RootLayout() {
   return (
@@ -43,6 +44,7 @@ export const router = createBrowserRouter([
     children: [
       { path: "/", element: <HomePage /> },
       { path: "/tools/excel-template", element: <ExcelTemplatePage /> },
+      { path: "/tools/tiktok-downloader", element: <TikTokDownloaderPage /> },
       { path: "*", element: <NotFound /> },
     ],
   },
