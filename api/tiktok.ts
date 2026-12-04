@@ -1,4 +1,4 @@
-import { errorResponse, rateLimit, resolveVideo } from "./_lib/tiktok";
+import { errorResponse, rateLimit, resolveVideo } from "./_lib/tiktok.js";
 
 /** GET /api/tiktok?url=<link TikTok> → thông tin video để xem trước. */
 export async function GET(request: Request): Promise<Response> {

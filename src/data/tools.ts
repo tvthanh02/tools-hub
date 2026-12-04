@@ -2,6 +2,15 @@ import { Download, FileSpreadsheet, type LucideIcon } from "lucide-react";
 
 export type ToolCategory = "Bảng tính" | "Tạo mã" | "Văn bản" | "Tài liệu" | "Tính toán" | "Tải xuống";
 
+/** Màu nhận diện riêng của từng công cụ (định nghĩa ở styles/index.css, tự đổi theo sáng/tối). */
+export type ToolTone = "emerald" | "rose" | "sky" | "violet";
+
+/** Nơi dữ liệu được xử lý. Hiển thị minh bạch trên từng công cụ. */
+export type ToolRuntime = "browser" | "server";
+
+/** Hình minh họa trên card trang chủ. */
+export type ToolArtId = "excel" | "download";
+
 export interface Tool {
   id: string;
   name: string;
@@ -10,10 +19,18 @@ export interface Tool {
   icon: LucideIcon;
   /** Đường dẫn của công cụ. */
   to: string;
-  /** Có khóa này thì công cụ được giới thiệu nổi bật kèm bản xem trước thật. */
-  showcaseTemplateId?: string;
+  tone: ToolTone;
+  runsOn: ToolRuntime;
+  art: ToolArtId;
+  /** Từ khóa phụ để ô tìm kiếm hiểu được ý định ("tải", "bảng tính", ...). */
+  keywords: string[];
   highlights?: string[];
 }
+
+export const RUNTIME_LABEL: Record<ToolRuntime, string> = {
+  browser: "Chạy trên trình duyệt",
+  server: "Qua máy chủ",
+};
 
 /** Chỉ liệt kê công cụ đã hoàn thiện. Thêm công cụ mới chỉ cần thêm một mục vào đây. */
 export const TOOLS: Tool[] = [
@@ -24,7 +41,10 @@ export const TOOLS: Tool[] = [
     category: "Bảng tính",
     icon: FileSpreadsheet,
     to: "/tools/excel-template",
-    showcaseTemplateId: "employee",
+    tone: "emerald",
+    runsOn: "browser",
+    art: "excel",
+    keywords: ["excel", "xlsx", "csv", "bảng tính", "mẫu", "template", "biểu mẫu", "bảng", "sheet"],
     highlights: ["7 mẫu dựng sẵn", "Xuất .xlsx giữ nguyên định dạng", "Xuất .csv đúng tiếng Việt"],
   },
   {
@@ -34,10 +54,13 @@ export const TOOLS: Tool[] = [
     category: "Tải xuống",
     icon: Download,
     to: "/tools/tiktok-downloader",
+    tone: "rose",
+    runsOn: "server",
+    art: "download",
+    keywords: ["tiktok", "tải", "download", "video", "mp4", "không logo", "watermark", "tải video"],
   },
 ];
 
-/** Chỉ hiện bộ lọc và ô tìm kiếm khi danh sách đủ dài để cần đến chúng. */
-export const SHOW_TOOL_FILTERS = TOOLS.length > 4;
-
-export const TOOL_CATEGORIES: ToolCategory[] = Array.from(new Set(TOOLS.map((t) => t.category)));
+export function getTool(id: string) {
+  return TOOLS.find((t) => t.id === id);
+}

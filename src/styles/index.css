@@ -58,8 +58,20 @@
   --color-accent-fg: var(--accent-fg);
   --color-accent-soft: var(--accent-soft);
   --color-danger: var(--danger);
+  --color-tone: var(--tone);
+  --color-tone-soft: var(--tone-soft);
   --shadow-card: var(--shadow);
 }
+
+/* Màu nhận diện của từng công cụ: gán class tone-* lên phần tử bao ngoài. */
+.tone-emerald { --tone: #047857; --tone-soft: #ecfdf5; }
+.tone-rose { --tone: #be123c; --tone-soft: #fff1f2; }
+.tone-sky { --tone: #0369a1; --tone-soft: #f0f9ff; }
+.tone-violet { --tone: #6d28d9; --tone-soft: #f5f3ff; }
+.dark .tone-emerald { --tone: #34d399; --tone-soft: rgba(52, 211, 153, 0.12); }
+.dark .tone-rose { --tone: #fb7185; --tone-soft: rgba(251, 113, 133, 0.12); }
+.dark .tone-sky { --tone: #38bdf8; --tone-soft: rgba(56, 189, 248, 0.12); }
+.dark .tone-violet { --tone: #a78bfa; --tone-soft: rgba(167, 139, 250, 0.12); }
 
 html {
   color-scheme: light;
@@ -133,3 +145,47 @@ select:disabled {
     scroll-behavior: auto !important;
   }
 }
+
+/* Nền lưới chấm mờ dần về mép, dùng cho hero. */
+.bg-dots {
+  background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(70% 70% at 50% 30%, #000 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(70% 70% at 50% 30%, #000 30%, transparent 100%);
+}
+
+/* Spotlight bám theo con trỏ trên card: JS chỉ cập nhật --mx / --my. */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), color-mix(in oklab, var(--tone) 16%, transparent), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
+
+@keyframes float-a {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-10px) rotate(-2deg); }
+}
+@keyframes float-b {
+  0%, 100% { transform: translateY(0) rotate(3deg); }
+  50% { transform: translateY(8px) rotate(3deg); }
+}
+@keyframes bar-fill {
+  0% { width: 8%; }
+  70%, 100% { width: 92%; }
+}
+.animate-float-a { animation: float-a 7s ease-in-out infinite; }
+.animate-float-b { animation: float-b 8s ease-in-out infinite; }
+.animate-bar-fill { animation: bar-fill 3.2s ease-in-out infinite; }

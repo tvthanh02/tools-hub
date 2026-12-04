@@ -1,4 +1,4 @@
-import { errorResponse, openMedia, rateLimit, resolveVideo, safeFileName } from "./_lib/tiktok";
+import { errorResponse, openMedia, rateLimit, resolveVideo, safeFileName } from "./_lib/tiktok.js";
 
 /** GET /api/tiktok-download?url=<link TikTok> → stream MP4 không logo, trình duyệt tải thẳng về máy. */
 export async function GET(request: Request): Promise<Response> {

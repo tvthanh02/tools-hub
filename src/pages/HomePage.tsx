@@ -1,46 +1,32 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
-import { BadgeCheck, Search, SearchX, ShieldCheck, Zap } from "lucide-react";
+import { BadgeCheck, Clock, Eye, Laptop } from "lucide-react";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { Logo } from "@/components/layout/Logo";
 import { Reveal } from "@/components/layout/Reveal";
-import { ToolCard } from "@/components/layout/ToolCard";
-import { ToolShowcase } from "@/components/layout/ToolShowcase";
-import { SHOW_TOOL_FILTERS, TOOLS, TOOL_CATEGORIES, type ToolCategory } from "@/data/tools";
-import { cn } from "@/lib/utils";
+import { HeroArt } from "@/components/home/HeroArt";
+import { Omnibox } from "@/components/home/Omnibox";
+import { ToolBento } from "@/components/home/ToolBento";
+import { TOOLS, getTool } from "@/data/tools";
+import { getRecent, recordRecent } from "@/lib/recent-tools";
 
-type Filter = "all" | ToolCategory;
-
-const PERKS = [
-  { icon: Zap, text: "Chạy ngay trên trình duyệt" },
-  { icon: BadgeCheck, text: "Miễn phí, không cần tài khoản" },
-  { icon: ShieldCheck, text: "Dữ liệu không rời khỏi máy bạn" },
+const PROMISES = [
+  { icon: BadgeCheck, title: "Miễn phí, không tài khoản", text: "Mở lên là dùng. Không đăng ký, không quảng cáo chen ngang." },
+  { icon: Laptop, title: "Ưu tiên chạy trên trình duyệt", text: "Dữ liệu ở lại máy bạn. Công cụ nào cần máy chủ đều có nhãn ghi rõ." },
+  { icon: Eye, title: "Minh bạch", text: "Không lưu link, không lưu file bạn xử lý. Mỗi công cụ chỉ làm đúng một việc." },
 ];
-
-function normalize(s: string) {
-  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").toLowerCase();
-}
 
 export default function HomePage() {
   const reduce = useReducedMotion();
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<Filter>("all");
+  const [recent, setRecent] = useState<string[]>([]);
 
   useEffect(() => {
     document.title = "Tool Hubs - Công cụ tiện ích trực tuyến";
+    setRecent(getRecent());
   }, []);
 
-  const results = useMemo(() => {
-    const q = normalize(query.trim());
-    return TOOLS.filter(
-      (t) =>
-        (filter === "all" || t.category === filter) &&
-        (!q || normalize(`${t.name} ${t.description} ${t.category}`).includes(q)),
-    );
-  }, [query, filter]);
-
-  const showcase = results.filter((t) => t.showcaseTemplateId);
-  const regular = results.filter((t) => !t.showcaseTemplateId);
+  const recentTools = recent.map(getTool).filter((t): t is NonNullable<typeof t> => !!t);
 
   const rise = (delay: number) =>
     reduce
@@ -53,125 +39,106 @@ export default function HomePage() {
 
   return (
     <div className="relative min-h-[100dvh] overflow-x-clip">
-      {/* Ánh sáng nền: cùng một màu nhấn, rất nhẹ */}
+      <div aria-hidden className="bg-dots pointer-events-none absolute inset-x-0 top-0 h-[44rem]" />
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[42rem] bg-[radial-gradient(55%_60%_at_15%_0%,var(--accent-soft),transparent_70%),radial-gradient(40%_50%_at_95%_8%,var(--accent-soft),transparent_70%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[44rem] bg-[radial-gradient(50%_55%_at_12%_0%,var(--accent-soft),transparent_70%)]"
       />
 
       <div className="relative">
         <AppHeader />
 
-        <main className="mx-auto max-w-7xl px-4 pt-16 pb-24 sm:px-6 sm:pt-24">
-          <div className="grid max-w-4xl gap-6">
-            <motion.h1
-              {...rise(0)}
-              className="text-4xl leading-[1.1] font-semibold tracking-tight text-ink sm:text-6xl"
-            >
-              Công cụ tiện ích cho công việc <span className="text-accent">hằng ngày</span>
-            </motion.h1>
-            <motion.p {...rise(0.08)} className="max-w-[52ch] text-base leading-relaxed text-muted sm:text-lg">
-              Mỗi công cụ làm một việc và làm thật gọn. Mở lên là dùng được ngay.
-            </motion.p>
-            <motion.ul {...rise(0.16)} className="flex flex-wrap gap-x-6 gap-y-3 pt-1">
-              {PERKS.map((p) => (
-                <li key={p.text} className="flex items-center gap-2 text-sm font-medium text-ink">
-                  <span className="grid size-7 place-items-center rounded-full bg-accent-soft text-accent">
-                    <p.icon className="size-3.5" />
+        <main>
+          {/* Hero */}
+          <section className="mx-auto grid max-w-7xl gap-12 px-4 pt-14 pb-16 sm:px-6 sm:pt-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center lg:pb-24">
+            <div className="grid content-center gap-7">
+              <motion.p
+                {...rise(0)}
+                className="inline-flex w-fit items-center gap-2 rounded-full border border-line-strong bg-surface px-3 py-1.5 text-[13px] font-medium text-muted"
+              >
+                <span className="size-1.5 rounded-full bg-accent" /> {TOOLS.length} công cụ, mở là dùng ngay
+              </motion.p>
+              <motion.h1
+                {...rise(0.06)}
+                className="text-[2.6rem] leading-[1.06] font-semibold tracking-tight text-ink sm:text-6xl lg:text-[4.25rem]"
+              >
+                Việc vặt hằng ngày,
+                <br />
+                <span className="text-accent">xong trong vài giây.</span>
+              </motion.h1>
+              <motion.p {...rise(0.12)} className="max-w-[48ch] text-base leading-relaxed text-muted sm:text-lg">
+                Bộ công cụ gọn nhẹ cho những việc bạn hay làm: dựng bảng Excel, tải video, và nhiều thứ nữa. Không rườm rà.
+              </motion.p>
+
+              <motion.div {...rise(0.18)} className="grid gap-4">
+                <Omnibox tools={TOOLS} />
+                {recentTools.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-faint">
+                      <Clock className="size-3.5" /> Dùng gần đây
+                    </span>
+                    {recentTools.map((t) => (
+                      <Link
+                        key={t.id}
+                        to={t.to}
+                        onClick={() => recordRecent(t.id)}
+                        className={`tone-${t.tone} inline-flex h-8 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink transition-colors hover:border-tone hover:bg-tone-soft`}
+                      >
+                        <t.icon className="size-3.5 text-tone" /> {t.name}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </motion.div>
+            </div>
+
+            <motion.div {...rise(0.24)}>
+              <HeroArt />
+            </motion.div>
+          </section>
+
+          {/* Công cụ */}
+          <section id="cong-cu" className="mx-auto max-w-7xl scroll-mt-20 px-4 pb-20 sm:px-6">
+            <div className="mb-8 flex items-end justify-between gap-4">
+              <div className="grid gap-1.5">
+                <h2 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Tất cả công cụ</h2>
+                <p className="text-sm text-muted">Chọn một công cụ để bắt đầu.</p>
+              </div>
+            </div>
+            <Reveal>
+              <ToolBento tools={TOOLS} />
+            </Reveal>
+          </section>
+
+          {/* Cam kết */}
+          <section className="border-y border-line bg-surface">
+            <ul className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3 md:gap-10">
+              {PROMISES.map((p) => (
+                <li key={p.title} className="flex gap-4">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
+                    <p.icon className="size-5" />
                   </span>
-                  {p.text}
+                  <div className="grid gap-1">
+                    <h3 className="text-[15px] font-semibold text-ink">{p.title}</h3>
+                    <p className="text-sm leading-relaxed text-muted">{p.text}</p>
+                  </div>
                 </li>
               ))}
-            </motion.ul>
-          </div>
-
-          <div id="cong-cu" className="mt-14 grid scroll-mt-24 gap-6 sm:mt-20">
-            {SHOW_TOOL_FILTERS && (
-              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                <div role="radiogroup" aria-label="Lọc theo nhóm công cụ" className="flex flex-wrap gap-2">
-                  {(["all", ...TOOL_CATEGORIES] as Filter[]).map((c) => {
-                    const on = filter === c;
-                    return (
-                      <button
-                        key={c}
-                        type="button"
-                        role="radio"
-                        aria-checked={on}
-                        onClick={() => setFilter(c)}
-                        className={cn(
-                          "h-9 rounded-full border px-4 text-sm font-medium transition-colors",
-                          on
-                            ? "border-accent bg-accent text-accent-fg"
-                            : "border-line-strong bg-surface text-muted hover:border-faint hover:text-ink",
-                        )}
-                      >
-                        {c === "all" ? "Tất cả" : c}
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="relative w-full lg:max-w-xs">
-                  <label htmlFor="tool-search" className="sr-only">
-                    Tìm công cụ
-                  </label>
-                  <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" />
-                  <input
-                    id="tool-search"
-                    type="search"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Tìm công cụ"
-                    className="h-10 w-full rounded-lg border border-line-strong bg-surface pr-3 pl-9 text-sm text-ink placeholder:text-faint transition-colors hover:border-faint focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
-                  />
-                </div>
-              </div>
-            )}
-
-            {results.length === 0 ? (
-              <div className="grid place-items-center gap-3 rounded-2xl border border-dashed border-line-strong px-6 py-16 text-center">
-                <span className="grid size-12 place-items-center rounded-full bg-surface-2 text-muted">
-                  <SearchX className="size-5" />
-                </span>
-                <p className="text-sm font-semibold text-ink">Không tìm thấy công cụ phù hợp</p>
-                <p className="text-[13px] text-muted">Thử từ khóa khác hoặc chọn lại nhóm công cụ.</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery("");
-                    setFilter("all");
-                  }}
-                  className="mt-1 h-9 rounded-lg border border-line-strong px-4 text-sm font-medium text-ink transition-colors hover:bg-surface-2"
-                >
-                  Xóa bộ lọc
-                </button>
-              </div>
-            ) : (
-              <>
-                {showcase.map((t) => (
-                  <Reveal key={t.id}>
-                    <ToolShowcase tool={t} />
-                  </Reveal>
-                ))}
-                {regular.length > 0 && (
-                  <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    {regular.map((t, i) => (
-                      <li key={t.id}>
-                        <Reveal delay={Math.min(i, 5) * 0.04} className="h-full">
-                          <ToolCard tool={t} />
-                        </Reveal>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </>
-            )}
-          </div>
+            </ul>
+          </section>
         </main>
 
-        <footer className="border-t border-line bg-surface">
-          <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6">
+        <footer>
+          <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between">
             <Logo />
-            <p className="text-[13px] text-muted">Mọi công cụ xử lý dữ liệu ngay trên trình duyệt của bạn.</p>
+            <nav aria-label="Công cụ" className="flex flex-wrap gap-x-6 gap-y-2">
+              {TOOLS.map((t) => (
+                <Link key={t.id} to={t.to} className="text-[13px] text-muted transition-colors hover:text-ink">
+                  {t.name}
+                </Link>
+              ))}
+            </nav>
+            <p className="text-[13px] text-faint">© {new Date().getFullYear()} Tool Hubs</p>
           </div>
         </footer>
       </div>
